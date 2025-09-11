@@ -3,7 +3,6 @@ class Program
     static void Main()
     {
         var machine = new VendingMachine();
-        string adminPassword = "admin123"; // тестовый пароль для вхождения в админ консоль
 
         while (true)
         {
@@ -60,16 +59,7 @@ class Program
                     break;
 
                 case 6:
-                    Console.Write("Введите пароль администратора: ");
-                    string pass = Console.ReadLine();
-                    if (pass == adminPassword)
-                    {
-                        machine.AdminMode();
-                    }
-                    else
-                    {
-                        Console.WriteLine("Неверный пароль.");
-                    }
+                    machine.AdminMode();
                     break;
 
                 case 7:

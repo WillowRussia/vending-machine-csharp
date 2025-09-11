@@ -3,6 +3,7 @@ public class VendingMachine
     private List<Product> products;
     private decimal insertedMoney;
     private decimal collectedMoney;
+    private decimal changeToReturn; 
 
     public VendingMachine()
     {
@@ -16,6 +17,7 @@ public class VendingMachine
         };
         insertedMoney = 0;
         collectedMoney = 0;
+        changeToReturn = 0;
     }
 
     public void ShowProducts()
@@ -61,8 +63,9 @@ public class VendingMachine
             insertedMoney -= product.Price;
             collectedMoney += product.Price;
             product.Quantity--;
-            Console.WriteLine($"Вы купили: {product.Name}. Осталось денег: {insertedMoney:F2} руб.");
-            ReturnChange();
+            changeToReturn += insertedMoney; 
+            insertedMoney = 0;
+            Console.WriteLine($"Вы купили: {product.Name}. Сдача будет доступна для вывода.");
         }
         else
         {
@@ -72,14 +75,14 @@ public class VendingMachine
 
     public void ReturnChange()
     {
-        if (insertedMoney > 0)
+        if (changeToReturn > 0)
         {
-            Console.WriteLine($"Возвращаем сдачу: {insertedMoney:F2} руб.");
-            insertedMoney = 0;
+            Console.WriteLine($"Выдана сдача: {changeToReturn:F2} руб.");
+            changeToReturn = 0;
         }
         else
         {
-            Console.WriteLine("Сдача не требуется.");
+            Console.WriteLine("Нет сдачи для выдачи.");
         }
     }
 
@@ -87,39 +90,70 @@ public class VendingMachine
     {
         if (insertedMoney > 0)
         {
-            Console.WriteLine($"Операция отменена. Возвращаем: {insertedMoney:F2} руб.");
+            changeToReturn += insertedMoney;
+            Console.WriteLine($"Операция отменена. {insertedMoney:F2} руб. добавлены к сдаче.");
             insertedMoney = 0;
         }
         else
         {
-            Console.WriteLine("Нет внесённых средств.");
+            Console.WriteLine("Нет внесённых средств для отмены.");
         }
     }
 
-    // Админ-режим
     public void AdminMode()
     {
-        Console.WriteLine("\n=== Админ-режим ===");
-        Console.WriteLine("1. Пополнить товары");
-        Console.WriteLine("2. Собрать деньги");
-        Console.WriteLine("3. Просмотреть собранные деньги");
-        Console.Write("Выберите действие: ");
-
-        if (int.TryParse(Console.ReadLine(), out int choice))
+        Console.WriteLine("\nВход в админ-режим...");
+        string password = "admin123"; 
+        Console.Write("Введите пароль: ");
+        if (Console.ReadLine() != password)
         {
+            Console.WriteLine("Доступ запрещён.");
+            return;
+        }
+
+        Console.WriteLine("Добро пожаловать в админ-панель!");
+
+        while (true)
+        {
+            Console.WriteLine("\n--- Админ-меню ---");
+            Console.WriteLine("1. Пополнить товары");
+            Console.WriteLine("2. Собрать деньги");
+            Console.WriteLine("3. Просмотреть собранные деньги");
+            Console.WriteLine("4. Просмотреть все товары");
+            Console.WriteLine("5. Выход из админ-режима");
+            Console.Write("Выберите действие: ");
+
+            string input = Console.ReadLine();
+            if (!int.TryParse(input, out int choice))
+            {
+                Console.WriteLine("Некорректный ввод.");
+                continue;
+            }
+
             switch (choice)
             {
                 case 1:
                     RestockProducts();
                     break;
+
                 case 2:
                     CollectMoney();
                     break;
+
                 case 3:
                     Console.WriteLine($"Собрано денег: {collectedMoney:F2} руб.");
                     break;
+
+                case 4:
+                    ShowProducts();
+                    break;
+
+                case 5:
+                    Console.WriteLine("Выход из админ-режима.");
+                    return;
+
                 default:
-                    Console.WriteLine("Неверный выбор.");
+                    Console.WriteLine("Неверный выбор. Попробуйте снова.");
                     break;
             }
         }
@@ -135,7 +169,7 @@ public class VendingMachine
             if (int.TryParse(Console.ReadLine(), out int amount) && amount > 0)
             {
                 products[index - 1].Quantity += amount;
-                Console.WriteLine($"Товар пополнен. Теперь доступно: {products[index - 1].Quantity} шт.");
+                Console.WriteLine($"Товар '{products[index - 1].Name}' пополнен на {amount} шт.");
             }
             else
             {
@@ -150,7 +184,14 @@ public class VendingMachine
 
     private void CollectMoney()
     {
-        Console.WriteLine($"Извлечено: {collectedMoney:F2} руб.");
-        collectedMoney = 0;
+        if (collectedMoney > 0)
+        {
+            Console.WriteLine($"Извлечено: {collectedMoney:F2} руб.");
+            collectedMoney = 0;
+        }
+        else
+        {
+            Console.WriteLine("Касса пуста.");
+        }
     }
 }
